@@ -24,6 +24,22 @@ public class Main extends Activity {
     ScrollView scroll;
     int tab, index, choice=-1;
     long day;
+    JSONArray daily;
+    int rating(){return prefs.getInt("rating",1000);}
+    int before(){return prefs.getInt("start"+day,rating());}
+    boolean legacy(){return prefs.contains("d"+day) && !prefs.contains("start"+day);}
+    String change(){
+        int delta=prefs.getInt("delta"+day,0);
+        return (delta>=0?"+":"")+delta+" today";
+    }
+    JSONArray loadDaily(){
+        if(legacy())return bank.optJSONArray(Math.floorMod((int)day-20809,bank.length()));
+        int slot=Math.floorMod((int)day-20809,4096);
+        String file="daily"+Rating.tier(before())+"_"+(slot/64)+".json";
+        try(Scanner s=new Scanner(getAssets().open(file),"UTF-8")){
+            return new JSONArray(s.useDelimiter("\\A").next()).getJSONArray(slot%64);
+        }catch(Exception e){throw new IllegalStateException(file,e);}
+    }
     boolean hint;
     String message="";
 
@@ -89,7 +105,8 @@ public class Main extends Activity {
     }
     void open(int page,int puzzle){
         tab=page;day=LocalDate.now().toEpochDay();
-        index=page==0?Math.floorMod((int)day-20809,bank.length()):puzzle;
+        index=page==0?0:puzzle;
+        if(page==0)daily=loadDaily();
         choice=-1;hint=false;message="";
         render();scroll.scrollTo(0,0);
     }
@@ -116,12 +133,18 @@ public class Main extends Activity {
         hero.setBackground(new Landscape());
         hero.setMinHeight(dp(100));hero.setGravity(Gravity.CENTER_VERTICAL);
         if(tab==2){
+            int tier=Rating.tier(rating());
+            TextView score=text(body,rating()+"   ·   "+Rating.LEVEL[tier],24,PURPLE,true);
+            box(score,CARD,0xff493b65);
+            if(prefs.contains("delta"+day))text(body,change(),16,PURPLE,true);
+            text(body,tier==3?"Highest difficulty unlocked":"Next level   ·   "+Rating.LEVEL[tier+1]+" at "+(1100+tier*200),16,WHITE,true);
+            text(body,"Your rating starts at 1000. Only your first daily answer counts. Beating a harder puzzle earns more points. Retries and practice are free.",15,DIM,false);
             int solved=0,days=0;
             for(String key:prefs.getAll().keySet()){
                 if(key.startsWith("p"))solved++;
-                if(key.startsWith("d"))days++;
+                if(key.matches("d[0-9]+"))days++;
             }
-            text(body,"\n"+solved+" / "+bank.length()+" puzzles mastered",22,WHITE,true);
+            text(body,"\n"+solved+" / "+bank.length()+" practice puzzles solved",22,WHITE,true);
             text(body,days+" daily puzzles solved  ·  "+streak()+" day streak",16,GREEN,false);
             button("Practice another puzzle  →",true,()->open(1,-1));
             button("Pycore "+version()+"   ·   Check for updates ↗",false,()->{
@@ -144,15 +167,21 @@ public class Main extends Activity {
         catch(Exception e){return "";}
     }
     void puzzle(){
-        JSONArray q=bank.optJSONArray(index);
+        JSONArray q=tab==0?daily:bank.optJSONArray(index);
         boolean solved=tab==0?prefs.contains("d"+day):message.equals("Solved");
         int answer=q.optInt(4);
         String date=LocalDate.now().format(DateTimeFormatter.ofPattern("MMM d",Locale.ENGLISH));
-        text(body,(tab==0?date:"Practice")+"    /    "+q.optString(1)+"    /    "+(q.optInt(7)==1?"Medium":"Easy"),14,PURPLE,true);
+        if(tab==0 && !legacy()){
+            boolean rated=prefs.contains("delta"+day);
+            text(body,"Rating "+rating()+"   ·   "+(rated?change():"Puzzle "+Rating.difficulty(before(),day)),16,PURPLE,true);
+            if(!rated)text(body,"Only your first answer affects your rating.",13,DIM,false);
+        }
+        String level=tab==0&&!legacy()?Rating.LEVEL[Rating.tier(before())]:(q.optInt(7)==1?"Medium":"Easy");
+        text(body,(tab==0?date:"Practice")+"    /    "+q.optString(1)+"    /    "+level,14,PURPLE,true);
         text(body,q.optString(0),22,WHITE,true);
         text(body,"What does this Python code print?",16,DIM,false);
         SpannableString code=new SpannableString(q.optString(2));
-        Matcher m=Pattern.compile("'[^']*'|\\b(print|range|len|reverse|append|get)\\b|\\b(for|in|def|return|if|continue|break|else|True)\\b|[0-9]+").matcher(code);
+        Matcher m=Pattern.compile("'[^']*'|\\b(print|range|len|reverse|append|get|sum|zip|enumerate|next|iter|map|set|max|min)\\b|\\b(for|in|def|return|if|continue|break|else|True|lambda|try|finally|or)\\b|[0-9]+").matcher(code);
         while(m.find())code.setSpan(new ForegroundColorSpan(m.group(1)!=null?0xff80d5ff:m.group(2)!=null?PURPLE:m.group().startsWith("'")?GREEN:0xffffbb87),m.start(),m.end(),33);
         TextView c=text(body,code,15,WHITE,false);
         c.setTypeface(Typeface.MONOSPACE);c.setLineSpacing(dp(3),1);box(c,0xff161623,0xff313147);
@@ -171,18 +200,27 @@ public class Main extends Activity {
             }else if(j==choice)box(t,0xff372951,PURPLE);
         }
         if(solved){
-            text(body,"✓  Solved",18,GREEN,true);
+            text(body,"✓  Solved"+(tab==0&&!legacy()?"    ·    "+change():""),18,GREEN,true);
             text(body,q.optString(6),16,WHITE,false);
-            button("Next practice puzzle   →",true,()->open(1,(index+1)%bank.length()));
+            button("Next practice puzzle   →",true,()->open(1,tab==0?-1:(index+1)%bank.length()));
         }else{
+            if(tab==0 && prefs.contains("delta"+day))text(body,change()+"   ·   Free retries",15,PURPLE,true);
             if(!message.isEmpty())text(body,message,15,0xffffad94,false);
             button("Check answer   →",true,()->{
                 if(day!=LocalDate.now().toEpochDay()){open(0,-1);return;}
+                SharedPreferences.Editor edit=prefs.edit();
+                if(tab==0 && choice>=0 && !prefs.contains("start"+day)){
+                    int old=rating();
+                    int next=Rating.update(old,Rating.difficulty(old,day),choice==answer);
+                    edit.putInt("start"+day,old).putInt("delta"+day,next-old)
+                        .putInt("rating",next);
+                }
                 if(choice==answer){
-                    SharedPreferences.Editor edit=prefs.edit().putBoolean("p"+index,true);
-                    if(tab==0)edit.putBoolean("d"+day,true);
-                    edit.apply();message="Solved";
+
+                    if(tab==0)edit.putBoolean("d"+day,true); else edit.putBoolean("p"+index,true);
+                    message="Solved";
                 }else message=choice<0?"Choose an answer first.":"Try again. Follow the values line by line.";
+                    edit.apply();
                 render();bottom();
             }).setGravity(Gravity.CENTER);
         }
@@ -213,4 +251,3 @@ public class Main extends Activity {
         public int getOpacity(){return PixelFormat.TRANSLUCENT;}
     }
 }
-

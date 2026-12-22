@@ -16,12 +16,14 @@ if (!(Test-Path "$keys\release.p12")) {
 }
 $encrypted=ConvertTo-SecureString (Get-Content "$keys\password.dpapi")
 $env:PYCORE_PASS=[Net.NetworkCredential]::new("",$encrypted).Password
-javac -encoding UTF-8 -source 8 -target 8 -classpath $jar -d build src/Main.java
+python generate.py
+Assert-Success
+javac -encoding UTF-8 -source 8 -target 8 -classpath $jar -d build src/Main.java src/Rating.java
 Assert-Success
 $classes=(Get-ChildItem build/com/xlrrr8/pycore/*.class).FullName
 & "$bt\d8.bat" --min-api 26 --lib $jar --output build $classes
 Assert-Success
-& "$bt\aapt.exe" package -f -M AndroidManifest.xml -S res -A assets -I $jar -F build/raw.apk
+& "$bt\aapt.exe" package -f -M AndroidManifest.xml -S res -A assets -A build/generated -I $jar -F build/raw.apk
 Assert-Success
 Push-Location build
 try { & "$bt\aapt.exe" add raw.apk classes.dex; Assert-Success } finally { Pop-Location }
