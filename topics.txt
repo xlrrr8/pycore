@@ -1,0 +1,65 @@
+# level | topic | title | Python | hint | explanation
+0|Arithmetic|Group first|print(({a} + {b}) * {c})|Look for parentheses.|Add inside the parentheses before multiplying.
+0|Arithmetic|Squared away|print({a} - {b} ** 2 + {c})|What does ** mean?|Square {b} before subtracting it and adding {c}.
+0|Arithmetic|Sharing equally|print(({a} * {c}) // {b})|Count whole groups.|Multiply first and discard the fractional part of the positive quotient.
+0|Numbers|Distance|print(abs({a} - {d}) + {c})|Can abs be negative?|Find the unsigned distance before adding {c}.
+0|Numbers|Take a digit|n = {a} * {b} + {c}\nprint(n // 10 % 10)|Remove the units first.|Floor division drops the last digit. Modulo ten extracts the next one.
+0|Assignment|Running balance|n = {a}\nn -= {b}\nn *= {c}\nprint(n)|Follow updates in order.|Subtract first and scale the resulting balance.
+0|Assignment|Unpack the pair|x, y = {a}, {b}\nx, y = y + {c}, x - y\nprint(x + y)|When is the right side evaluated?|Both expressions use the original pair. The two y terms cancel.
+0|Assignment|A saved copy|x = {a}\ny = x\nx += {c}\nprint(y * {b} - x)|Integers cannot mutate.|y retains the original value when x is reassigned.
+0|Conditions|Smallest wins|x = {a}\nprint({b} if x < {d} else {c})|Read the condition first.|The first choice applies only when {a} is smaller than {d}.
+0|Conditions|Two checks|x = {a}\nif x > {b}: x -= {b}\nif x < {d}: x += {c}\nprint(x)|Are these separate tests?|The second if uses the updated x even when the first ran.
+0|Conditions|Within bounds|x = {a}\nif {b} <= x < {d}: x *= {c}\nprint(x)|Which endpoint is excluded?|Multiply only inside the half-open interval.
+0|Strings|Repeated pattern|s = 'ab' * {b} + 'a' * {c}\nprint(s.count('a') + {a})|Count each part separately.|Each ab includes one a. Include the trailing run too.
+0|Strings|Find the marker|s = 'x' * {a} + 'y' * {b}\nprint(s.find('y') + len(s) - {c})|Indexing starts at zero.|The first y follows all the x characters.
+0|Strings|Trim the edges|s = ' ' * {b} + 'hi' * {c}\nprint({a} + len(s.strip()))|Which characters disappear?|strip removes the leading spaces and leaves two characters per hi.
+0|Lists|Remove one|xs = [{a}, {b}, {c}, {d}]\ny = xs.pop(1)\nprint(sum(xs) - y)|pop removes and returns.|Subtract the removed second element from the remaining sum.
+0|Lists|In order|xs = [{a}, {b}, {c}, {d}]\nxs.sort()\nprint(xs[1] + xs[-1])|Sort before indexing.|Add the second smallest and largest entries.
+0|Loops|Stop early|s = {a}\nfor i in range({d}):\n    if i == {b}: break\n    s += {c}\nprint(s)|Does the stopping iteration add anything?|Only iterations before the break increase s.
+0|Functions|Named inputs|def f(x, y):\n    return x * {c} - y\nprint(f(y={a}, x={b}))|Read the argument names.|The second supplied value binds to x.
+1|Functions|Fallback argument|def f(x, y={b}):\n    return x - y\nprint(f({a}) + f({d}, {c}))|Which call uses the default?|The first call uses {b}. The second overrides it with {c}.
+1|Dictionaries|Replace a value|m = dict(a={a}, b={b})\nm.update(a={c})\nprint(sum(m.values()) + {d})|Can keys repeat?|The new a replaces the old a before summing.
+1|Dictionaries|Insert if missing|m = dict(a={a})\nm.setdefault('a', {b})\nm.setdefault('b', {c})\nprint(sum(m.values()) - {d})|Compare an existing and a missing key.|Only b is inserted. The original a survives.
+1|Slices|From the end|xs = [{a}, {b}, {c}, {d}]\nprint(sum(xs[-3:-1]))|The stop is exclusive.|Select the middle two entries.
+1|Slices|Stride backwards|xs = [{a}, {b}, {c}, {d}]\nprint(sum(xs[::-2]) - xs[0])|Begin at the last entry.|Move left twice per step, then subtract the first item.
+1|Slices|Replace a slice|xs = [{a}, {b}, {c}]\nxs[1:2] = [{d}, {b}]\nprint(len(xs) + sum(xs))|Can slice assignment change size?|One entry becomes two so the new length is four.
+1|Ranges|How many jumps?|print(len(range({b}, {a}, {c})) + {d})|The final bound is excluded.|Count positive steps from {b} that stay below {a}, then add {d}.
+1|Ranges|Index a range|r = range({a}, {a}+150, {c})\nprint(r[{b}])|The first step has index zero.|Add the start to the step multiplied by the index.
+1|Ranges|Walk it back|r = range({b}, {d}, {c})\nprint(sum(reversed(r)) + {a})|Does order affect a sum?|Reversing preserves the elements and their sum.
+1|Logic|First false value|x = {a} % {b}\nprint((x and {d}) + {c})|and returns an operand.|A zero remainder contributes zero. Otherwise use {d}.
+1|Logic|Count true tests|x = {a}\nprint({d} + (x > {b}) + (x % {c} == 0))|True acts like one.|Add one for each successful test.
+1|Logic|A negated test|x = {a}\nprint({b} if not x % {c} else {d})|Zero is falsy.|Divisibility selects the first operand.
+1|Sets|Common ground|a = set(range({a}))\nb = set(range({b}, {d}))\nprint(len(a & b) + {c})|Find overlapping values.|Count common integers starting at {b} below both stops.
+1|Sets|Remove matches|s = set(range({a}))\ns.difference_update(range({b}))\nprint(len(s) * {c})|Which entries stay?|Only integers at least {b} and below {a} remain.
+1|Sets|Unique to one|a = {{{a}, {b}, {c}}}\nb = {{{b}, {d}}}\nprint(sum(a ^ b))|Exclude shared items.|Symmetric difference keeps values in exactly one set.
+1|Iteration|Enumerate backwards|xs = [{a}, {b}, {d}]\nprint(sum(i+x for i,x in\n    enumerate(reversed(xs), {c})))|Find the starting counter.|Add every value and three consecutive counters starting at {c}.
+1|Iteration|Parallel products|a = [{a}, {b}]\nb = [{c}, {d}]\nprint(sum(x*y for x,y in zip(a,b)))|Pair equal positions.|Multiply corresponding entries and add both products.
+2|Aliasing|Independent rows|a = [[{a}] for _ in range({c})]\na[0].append({b})\nprint(sum(map(sum,a)))|How often is the list literal evaluated?|Each row is separate so only one gains {b}.
+2|Aliasing|New object|a = [{a}, {b}]\nb = a\nb = b + [{c}]\nprint(sum(a) + len(b))|Compare + with +=.|Concatenation produces a new list and a keeps two items.
+2|Comprehensions|A grid|xs = [i+j for i in range({c})\n      for j in [{a}, {b}]]\nprint(sum(xs))|How many j values per i?|Each i contributes twice alongside both constants.
+2|Comprehensions|Keep the squares|xs = [{a}, {b}, {c}, {d}]\nprint(sum(x*x for x in xs if x%2))|Filter the input first.|Only odd entries contribute their squares.
+2|Comprehensions|Unique residues|xs = [{a}, {b}, {c}, {d}]\nprint(sum({{x % {b} for x in xs}}))|Notice the braces.|Sum each distinct remainder once.
+2|Iterators|Fallback|it = iter([{a}, {b}])\nx = sum(it)\nprint(x + next(it, {c}))|What remains after sum?|The exhausted iterator yields the fallback.
+2|Iterators|Skip the first|it = iter(range({a}, {a}+30))\nfor _ in range({b}): next(it)\nprint(next(it) * {c})|Track the next unread number.|After skipping {b} values the next value is the start plus {b}.
+2|Generators|Yield twice|def g(x):\n    yield x + {b}\n    yield x * {c}\nprint(sum(g({a})))|Does yield end the function?|The generator resumes and supplies both terms.
+2|Generators|Lazy filter|xs = [{a}, {b}, {c}, {d}]\ng = (x for x in xs if x > {b})\nprint(next(g, 0) + sum(g))|What does next remove?|The first matching value is added back to the remaining sum.
+2|Exceptions|Division guard|try:\n    x = {d} // ({a} % {c})\nexcept ZeroDivisionError:\n    x = {b}\nprint(x)|Test the divisor first.|A zero remainder triggers the fallback. Otherwise use floor division.
+2|Exceptions|Missing entry|m = {{{b}: {a}}}\ntry:\n    n = m[{c}]\nexcept KeyError:\n    n = {d}\nprint(n + {b})|Does the requested key exist?|Use the stored value only when the two keys match.
+2|Exceptions|Successful lookup|try:\n    x = [{a}, {b}, {d}][{c}]\nexcept IndexError:\n    x = {a}\nelse:\n    x += {b}\nprint(x)|When does else run?|Only a valid index reaches the addition.
+3|Closures|Stateful counter|def make(n):\n    def inc(x):\n        nonlocal n\n        n += x\n        return n\n    return inc\nf = make({a})\nprint(f({b}) + f({c}))|The calls share n.|The second result includes both increments.
+3|Closures|Factory values|def scale(x):\n    return lambda y: x*y\nf, g = scale({a}), scale({b})\nprint(f({c}) - g({d}))|Which x belongs to each call?|Each factory call creates a separate binding.
+3|Recursion|Skip down|def f(n):\n    if n < {c}: return {b}\n    return {d} + f(n-{c})\nprint(f({a}))|Count complete steps.|Add {d} once per full step of {c}, then include the base value.
+3|Recursion|Digit trail|def f(x):\n    if x < 10: return x\n    return x%10 + f(x//10)\nprint(f({a}*{d}+{b}+{c}))|What disappears after //10?|Each call peels off one digit and adds it to the rest.
+3|Recursion|Branching calls|def f(n):\n    if n < 2: return {a}+n\n    return f(n-1)+f(n-2)\nprint(f({c}) - {b})|Write out both base cases.|Start with {a} and {a}+1 and add neighboring terms until the requested index.
+3|Iteration|Unpacking|xs = [{a}, {b}, {c}, {d}]\na, *mid, z = reversed(xs)\nprint(a - z + sum(mid))|Which entry comes first after reversal?|The original last item becomes a and the original first becomes z.
+3|Functions|Decorator|def wrap(f):\n    return lambda x: f(x+{b})*{c}\n@wrap\ndef f(x): return x-{d}\nprint(f({a}))|Expand the wrapper first.|Add before calling the original function, then scale its result.
+3|Generators|Return value|def g():\n    yield {a}\n    return {b}\ndef h():\n    x = yield from g()\n    yield x + {c}\nprint(sum(h()))|Where does return go?|yield from passes through the first value and captures the return for the second yield.
+3|Iterators|Short circuit|it = iter([{a}%{c}, {b}, {d}])\nany(it)\nprint(sum(it))|When does any stop?|It consumes through the first truthy element and leaves the rest.
+3|Aliasing|Shared defaults|m = dict.fromkeys('ab', [{a}])\nm['a'].append({b})\nm['b'] += [{c}]\nprint(sum(map(sum,m.values())))|Count actual lists.|Both keys point to one mutated list, which contributes twice.
+3|Dictionaries|Merge priority|a = dict(x={a}, y={b})\nb = dict(y={c}, z={d})\nprint(sum(dict(a, **b).values()))|Check the duplicate key.|The right dictionary wins for y.
+3|Loops|Nested break|s = {a}\nfor i in range({c}):\n    for j in range({b}):\n        if j == i: break\n    else: s += {d}\nprint(s)|Which inner loops finish normally?|The else runs only for outer indices beyond the inner range.
+3|Comprehensions|Running total|s = {a}\nxs = [(s := s+x) for x in [{b}, {c}]]\nprint(sum(xs) - {d})|The assignment changes s each time.|Sum the two cumulative values before subtracting.
+2|Loops|Early return|def f(xs):\n    for x in xs:\n        if x % {c}: return x\n    return 0\nprint(f([{a}, {b}, {d}]))|Which item first fails divisibility?|The first nonzero remainder causes an immediate return.
+2|Logic|Chained checks|xs = [{a}, {b}, {c}, {d}]\nprint(sum(x for x in xs\n          if {c} < x <= {d}))|One endpoint is inclusive.|Keep entries strictly above the lower limit and at most the upper limit.
+3|Exceptions|Always run|n = {a}\ntry:\n    n += {d} // ({b} % {c})\nexcept ZeroDivisionError:\n    n -= {b}\nfinally:\n    n += {c}\nprint(n)|Which block always executes?|Apply the division or fallback before the final addition.
+3|Closures|Nested calls|def add(x):\n    return lambda y: x+y\nf = add({a})\ng = add(f({b}))\nprint(g({d}) - f({c}))|What value is captured by g?|The shared starting value cancels in the subtraction.

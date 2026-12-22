@@ -78,6 +78,63 @@ def compile_sets():
                         rows.append([title, topic, code, choices, choices.index(str(result)),
                                      hint, why + f" The output is {result}."])
             (out / f"daily{tier}_{block}.json").write_text(json.dumps(rows), encoding="utf8")
-    print(len(seen), "unique snippets executed")
+    compile_extra(out, seen)
+    print(len(seen), "unique generated snippets executed")
+
+
+def compile_extra(out, seen):
+    from collections import defaultdict
+    from itertools import cycle, islice
+    rng = Random(34071)
+    groups = defaultdict(list)
+    levels = [[] for _ in SETS]
+    for line in Path("topics.txt").read_text(encoding="utf8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        level, topic, name, code, hint, why = line.split("|")
+        item = (name, topic, code.replace("\\n", "\n"), hint, why, int(level))
+        levels[int(level)].append(item)
+        groups[topic].append(item)
+    for level, templates in enumerate(SETS):
+        for item in templates:
+            groups[item[1]].append((*item, level))
+
+    def make(template):
+        for attempt in range(10000):
+            args = dict(a=rng.randint(6,59), b=rng.randint(2,16),
+                        c=rng.randint(2,8), d=rng.randint(17,55))
+            title, topic, code, hint, why = [s.format(**args) for s in template[:5]]
+            if code not in seen:
+                seen.add(code)
+                break
+        else:
+            raise ValueError(template)
+        with contextlib.redirect_stdout(io.StringIO()) as buf:
+            exec(code, {})
+        result = int(buf.getvalue())
+        alternatives = {result+i for i in (-1, 1, args["b"], -args["c"], 2, -2)}
+        alternatives.update(args.values())
+        alternatives.discard(result)
+        choices = [str(i) for i in rng.sample(sorted(alternatives), 3)] + [str(result)]
+        rng.shuffle(choices)
+        assert len(set(choices)) == 4
+        return [title, topic, code, choices, choices.index(str(result)), hint,
+                why + f" The output is {result}.", template[5]]
+
+    def write(name, data):
+        (out / (name + ".json")).write_text(json.dumps(data), encoding="utf8")
+
+    for level, templates in enumerate(levels):
+        stream = cycle(rng.sample(templates, len(templates)))
+        for block in range(64,128):
+            write(f"daily{level}_{block}", [make(t) for t in islice(stream, 64)])
+    write("topics", list(groups))
+    for index, templates in enumerate(groups.values()):
+        stream = cycle(templates)
+        for block in range(4):
+            write(f"topic{index}_{block}", [make(t) for t in islice(stream, 50)])
+    print(len(groups), "topics x 200 practice questions")
+
+
 if __name__ == "__main__":
     compile_sets()

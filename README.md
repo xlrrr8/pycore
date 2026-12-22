@@ -4,7 +4,7 @@ Practice Python with one daily puzzle on Android 8 or newer.
 
 [Download the latest signed APK](https://github.com/xlrrr8/pycore/releases/latest) · [Version history](https://github.com/xlrrr8/pycore/releases)
 
-Predict the output, reveal a hint if needed, and check your answer for an explanation. Each local date selects a challenge at your current level. The offline schedule contains 4,096 days at each of four levels. Concepts recur with different inputs. The original ten puzzles remain available for unrated practice. Progress stays on the device.
+Predict the output, reveal a hint if needed, and check your answer for an explanation. Each local date selects a challenge at your current level. The offline schedule contains 8,192 days at each of four levels. Concepts recur with different inputs. Practice includes 21 topics with 200 questions each plus the original ten classics. Each topic draws on four to six code patterns with different values and answer choices. Tap a topic to resume at its first unsolved question. Practice and daily sets have distinct snippets. Progress stays on the device.
 
 ## Rating
 
@@ -26,6 +26,7 @@ python test_puzzles.py
 javac -d build/tests src/Rating.java RatingTest.java
 java -ea -cp build/tests com.xlrrr8.pycore.RatingTest
 pwsh -File build.ps1
+python test_apk.py
 ```
 
 The output is build/Pycore.apk. The first build generates a signing key in the current user's .android/pycore directory. Its password is protected by Windows DPAPI for that account. Keep a secure independent backup of the key and password. Never commit either. Locally generated keys cannot update an official build.
